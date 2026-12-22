@@ -367,7 +367,10 @@ function showTab(t){['catalog','market','sell','profile'].forEach(x=>{const sect
 const SUPABASE_URL = 'https://youyykvklfbqjolychpy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8nExSHNX-M0CCLsLy2qkpg_d0Jhs39F';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-function authSetupInfo(provider){alert('Вход через '+provider+' пока не подключён.');}
+function authSetupInfo(provider){if(provider!=='Telegram'){alert('Вход через '+provider+' пока не подключён.');return;}if(window.self!==window.top){window.open('https://matreshka-auto.github.io/?telegramLogin=1','_blank','noopener');return;}startTelegramLogin();}
+async function startTelegramLogin(){try{const {error}=await supabaseClient.auth.signInWithOAuth({provider:'custom:telegram',options:{redirectTo:'https://matreshka-auto.github.io/'}});if(error)alert('Не удалось войти через Telegram: '+error.message);}catch(e){alert('Не удалось войти через Telegram.');}}
+if(new URLSearchParams(location.search).get('telegramLogin')==='1'){history.replaceState(null,'',location.pathname+location.hash);startTelegramLogin();}
+
 function setAuthMethod(method){
  const nick=method==='nick';
  document.getElementById('nickAuthForm').classList.toggle('hidden',!nick);
