@@ -80,6 +80,16 @@ footer{border-color:rgba(151,177,204,.16);padding:30px 0}
 
 /* Социальная лента профиля */
 .social-feed{margin:22px 0}.social-compose{display:grid;gap:10px}.social-post,.story-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0}.social-post img,.story-card img{display:block;max-width:100%;max-height:340px;object-fit:contain;border-radius:12px;margin-top:10px}.social-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.social-actions button{background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--text);cursor:pointer}.social-actions button.selected{border-color:var(--accent);color:var(--accent)}.stories-row{display:flex;gap:10px;overflow-x:auto;padding:5px 0}.story-card{min-width:170px;max-width:220px;margin:0}.social-meta{font-size:12px;color:var(--muted)}
+#authPanel, .listing, #estimate, #legacyCars {overflow-wrap:anywhere}
+.listing > div {min-width:0}
+#authStatus:empty, #marketStatus:empty {display:none}
+#marketStatus, #authStatus, #sellStatus {margin:12px 0}
+#authStatus[data-error="true"], #marketStatus[data-error="true"], #sellStatus[data-error="true"] {color:#ffabb5}
+#marketControls {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+#legacyCars {margin:24px 0}
+#authPanel button, #market button, #sell button {min-height:44px}
+#authPanel input, #sell input, #sell textarea {font-size:16px}
+#sell button:disabled {opacity:.65}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -99,35 +109,56 @@ footer{border-color:rgba(151,177,204,.16);padding:30px 0}
 <main class="wrap">
 <section class="hero"><div class="eyebrow">COMMUNITY AUTO MARKETPLACE</div><h1>Твоя машина.<br><span style="color:var(--accent)">Твоя цена.</span></h1>
 <p>Каталог автомобилей Matreshka RP, характеристики, тюнинг и объявления игроков. Оценка стоимости отдельно для каждого сервера.</p>
-<div class="stats"><div class="stat"><b id="carCount">75</b><small>Моделей в каталоге</small></div><div class="stat"><b id="listingCount">0</b><small>Объявлений игроков</small></div><div class="stat"><b>Все</b><small>34 сервера Matreshka RP</small></div></div></section>
+<div class="stats"><div class="stat"><b id="carCount">75</b><small>Моделей в каталоге</small></div><div class="stat"><b id="listingCount">…</b><small>Объявлений игроков</small></div><div class="stat"><b>Все</b><small>34 сервера Matreshka RP</small></div></div></section>
 
 <div class="tabs"><button class="tab active" id="tab-catalog" onclick="showTab('catalog')">Каталог авто</button><button class="tab" id="tab-market" onclick="showTab('market')">Б/У-рынок авто</button><button class="tab" id="tab-sell" onclick="showTab('sell')">Продать авто</button><button class="tab" id="tab-profile" onclick="showTab('profile')">Профиль · МК</button></div>
 <section id="catalog" class="section"><h2>Каталог транспорта</h2><p class="muted">Выбирай автомобили или мотоциклы, сервер и класс транспорта. Для мотоциклов добавлены пять моделей по твоим игровым скриншотам.</p>
 <div class="toolbar"><select id="catalogServer" aria-label="Выбор сервера"><option value="">Выбрать сервер</option></select><select id="vehicleType" onchange="renderCars()"><option value="all">Весь транспорт</option><option value="car">Только автомобили</option><option value="bike">Только мотоциклы</option></select><input id="search" placeholder="Поиск по названию, модели или ID..." oninput="renderCars()"><select id="classFilter" onchange="renderCars()"><option value="">Все классы</option><option value="low">Низкий класс</option><option value="mid">Средний класс</option><option value="high">Высокий класс</option></select><select id="sort" onchange="renderCars()"><option value="name">По названию</option><option value="price">Сначала дешевле</option><option value="speed">По максимальной скорости</option></select></div><div class="notice" id="catalogServerNote">Выбери один из 34 серверов. Список моделей общий по опубликованной базе; наличие отдельных машин на конкретном сервере может отличаться.</div><div class="notice">Фото транспорта добавляется к модели целиком и отображается при выборе любого из 34 серверов. Сейчас фото сохраняется только в браузере этого устройства; чтобы его видели все игроки, нужен общий сервер сайта.</div><div class="grid" id="cars"></div><p class="muted" style="font-size:12px;margin-top:18px">Фотографии мотоциклов вырезаны из твоих игровых скриншотов. Скорость, разгон и цена переписаны с экрана автосалона. По классификации сайта: низкий класс — до 2 млн Р, средний — от 2 до 15 млн Р, высокий — дороже 15 млн Р. Цена в видео — цена автосалона, а не средняя цена продажи между игроками. <a href="https://kb.matrp.ru/hc/knowledge_base/articles/1758722905-id" target="_blank" rel="noopener">Официальный список транспорта</a>.</p></section>
-<section id="market" class="section hidden"><h2>Б/У-рынок игроков</h2><p class="muted">Объявления игроков и примерный рыночный диапазон. Оценка ориентировочная и может отличаться от реальной цены сделки.</p><div class="toolbar"><select id="serverFilter" onchange="renderListings()"><option value="">Все серверы</option></select></div><div id="listings"></div></section>
+<section id="market" class="section hidden">
+<h2>Б/У-рынок игроков</h2>
+<p class="muted">Смотреть объявления можно без входа. Примерная цена учитывает объявления на этой странице или госцену и число владельцев.</p>
+<div class="toolbar">
+<select id="serverFilter" aria-label="Сервер Б/У-рынка" onchange="renderListings()"><option value="">Все серверы</option></select>
+<button type="button" onclick="renderListings()">Обновить</button>
+</div>
+<p class="muted" role="status" id="marketStatus"></p>
+<div id="listings"></div>
+<div id="marketControls" class="hidden">
+<button id="marketPrev" type="button">Назад</button><span id="marketPage"></span><button id="marketNext" type="button">Дальше</button>
+</div>
+<details id="legacyCars" class="panel hidden"><summary>Старые объявления на этом устройстве</summary>
+<p class="muted">Они видны только в этом браузере. Чтобы опубликовать машину для всех, перенеси данные в форму, проверь их и добавь контакт и фото заново.</p>
+<div id="legacyRows"></div></details>
+</section>
 
 <section id="profile" class="section hidden"><h2>Профиль игрока</h2><p class="muted">Твой профиль MATRESHKA AUTO и отдельный баланс монет МК. Игровая валюта Р не смешивается с МК.</p>
 <div class="panel" style="margin:16px 0" id="authPanel">
-<h3>Вход и регистрация</h3>
-<p class="muted">Выбери, как хочешь войти в MATRESHKA AUTO.</p>
+<h3 id="authHeading">Проверяем вход…</h3>
+<p class="muted" id="authStatus" role="status" aria-live="polite"></p>
+<div id="authChoices" class="hidden">
+<p class="muted">Если ты входил через Google или Telegram, выбери тот же способ. На телефоне открой сайт в Chrome или Safari и вернись в ту же вкладку после подтверждения.</p>
 <div class="auth-buttons" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-<button type="button" class="primary" id="authMethodNick" onclick="setAuthMethod('nick')">👤 Ник и пароль</button>
+<button type="button" class="primary" id="authMethodNick" onclick="setAuthMethod('nick')">👤 Почта и пароль</button>
 <button type="button" id="authMethodGoogle" onclick="setAuthMethod('google')">🌐 Google / Gmail</button>
 <button type="button" onclick="authSetupInfo('Telegram')">✈️ Telegram</button>
 <button type="button" onclick="authSetupInfo('ВКонтакте')">🔵 ВКонтакте</button>
 </div>
 <div id="nickAuthForm">
-<div class="field"><label for="authNick">Игровой ник (показывается в профиле)</label><input id="authNick" type="text" maxlength="24" autocomplete="nickname" placeholder="Например, David_Branov"></div>
+<div class="field"><label for="authNick">Игровой ник (только для регистрации)</label><input id="authNick" type="text" maxlength="24" autocomplete="nickname" placeholder="Например, David_Branov"></div>
 <div class="field"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required></div>
-<div class="field"><label for="authPassword">Пароль сайта</label><input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Не менее 8 символов"></div>
-<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px"><button type="button" class="primary" onclick="supabaseAuth('login')">Войти</button><button type="button" onclick="supabaseAuth('register')">Создать аккаунт</button></div>
-<p class="muted" id="nickAuthStatus" role="status" style="font-size:12px;margin:12px 0 0">Для регистрации нужны игровой ник, email и отдельный пароль сайта. Для входа используются email и пароль.</p>
+<div class="field"><label for="authPassword">Пароль сайта</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="От 8 символов при регистрации"></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px"><button type="button" class="primary" onclick="supabaseAuth('login')">Войти</button><button type="button" onclick="supabaseAuth('register')">Создать аккаунт</button><button type="button" onclick="requestRecovery()">Забыл пароль</button></div>
+<p class="muted">Для входа укажи почту и пароль этого сайта. Не вводи пароль от игры или Google.</p>
 </div>
 <div id="googleAuthInfo" class="hidden"><p class="muted">Продолжи через Google. Пароль Google вводится только на официальной странице Google.</p><button type="button" class="primary" onclick="supabaseGoogleLogin()">Продолжить с Google</button></div>
-<div style="margin-top:12px"><button type="button" id="authSignOut" class="hidden" onclick="supabaseLogout()">Выйти из аккаунта</button></div>
-<p class="muted" style="font-size:12px;margin:14px 0 0">Не используй пароль от игрового аккаунта Matreshka RP. Пароль сайта отдельный. Email нужен для входа и восстановления доступа.</p>
 </div>
-<div class="profile-layout"><div class="panel"><div class="profile-banner" id="profileBanner"></div><div class="profile-head"><div class="avatar" id="profileAvatar">?</div><div class="profile-meta"><h3 id="profileName">Игрок</h3><div class="muted" id="profileServer">Сервер не выбран</div></div></div><p class="muted" style="margin:16px 0 0">Обычные фото бесплатные. Анимированные GIF/WebP открываются за МК. Всё сохраняется в этом браузере.</p><div class="profile-upload"><div class="field"><label for="avatarUpload">Фото профиля</label><input id="avatarUpload" type="file" accept="image/*"><small class="muted">Анимация: 200 МК</small></div><div class="field"><label for="bannerUpload">Баннер профиля</label><input id="bannerUpload" type="file" accept="image/*"><small class="muted">Анимация: 300 МК</small></div></div></div><div class="wallet"><small>МОЙ БАЛАНС</small><strong><span id="mkBalance">0</span> МК</strong><small>Монеты MATRESHKA AUTO</small></div></div>
+<div id="recoveryPanel" class="hidden">
+<div class="field"><label for="newSitePassword">Новый пароль сайта</label><input id="newSitePassword" type="password" autocomplete="new-password" placeholder="Не менее 8 символов"></div>
+<button type="button" class="primary" onclick="saveNewPassword()">Сохранить пароль</button>
+</div>
+<button type="button" id="authSignOut" class="hidden" onclick="supabaseLogout()">Выйти из аккаунта</button>
+</div>
+<div class="profile-layout"><div class="panel"><div class="profile-banner" id="profileBanner"></div><div class="profile-head"><div class="avatar" id="profileAvatar">?</div><div class="profile-meta"><h3 id="profileName">Игрок</h3><div class="muted" id="profileServer">Сервер не выбран</div></div></div><p class="muted" style="margin:16px 0 0">Обычные фото бесплатные. Анимированные GIF/WebP открываются за МК. Всё сохраняется в этом браузере.</p><div class="profile-upload"><div class="field"><label for="avatarUpload">Фото профиля</label><input id="avatarUpload" type="file" accept="image/*"><small class="muted">Анимация: 200 МК</small></div><div class="field"><label for="bannerUpload">Баннер профиля</label><input id="bannerUpload" type="file" accept="image/*"><small class="muted">Анимация: 300 МК</small></div></div></div><div class="wallet"><small>МОЙ БАЛАНС</small><strong><span id="mkBalance">0</span> МК</strong><small id="mkLocalBalance"></small></div></div>
 <div class="panel"><h3>Настройки профиля</h3><form id="profileForm" class="profile-form"><div class="field"><label>Игровой ник</label><input name="nick" id="profileNickInput" maxlength="24" placeholder="Например, David_Branov" required></div><div class="field"><label>Сервер</label><select name="server" id="profileServerInput"><option value="">Выбери сервер</option></select></div><div class="wide"><button class="primary" type="submit">Сохранить профиль</button></div></form></div>
 <div class="social-feed">
 <h3>Истории</h3><p class="muted">Истории исчезают через 24 часа.</p>
@@ -139,19 +170,23 @@ footer{border-color:rgba(151,177,204,.16);padding:30px 0}
 </div>
 <h3 style="margin-top:25px">Магазин МК</h3><p class="muted">Покупка МК за реальные деньги пока не подключена. Анимированные оформление профиля оплачивается из внутреннего баланса.</p><div class="coin-grid"><div class="coin-pack"><b>100 МК</b><span class="muted">Стартовый пакет</span><button type="button" disabled title="Покупка пока недоступна">Скоро</button></div><div class="coin-pack"><b>500 МК</b><span class="muted">Популярный пакет</span><button type="button" disabled title="Покупка пока недоступна">Скоро</button></div><div class="coin-pack"><b>1 000 МК</b><span class="muted">Большой пакет</span><button type="button" disabled title="Покупка пока недоступна">Скоро</button></div></div>
 <h3>История операций</h3><div class="panel" id="mkHistory"><div class="empty-history">Операций пока нет.</div></div></section>
-<section id="sell" class="section hidden"><h2>Продать автомобиль</h2><p class="muted">Добавь данные, фото автомобиля из игры и фото ПТС. Не загружай личные документы или чужие данные.</p>
+<section id="sell" class="section hidden"><h2>Продать автомобиль</h2>
+<p class="muted">Все посетители увидят данные машины, фото и указанный игровой контакт. Не добавляй телефон, личные данные и документы.</p>
+<div class="notice" id="sellLogin">Публиковать можно после входа. <button type="button" onclick="openAccount()">Перейти ко входу</button></div>
 <div class="panel"><form id="sellForm"><div class="formgrid">
-<div class="field"><label>Название автомобиля</label><input required name="name" placeholder="Например, BMW M5"></div>
+<div class="field"><label>Название автомобиля</label><input maxlength="80" required name="name" placeholder="Например, BMW M5"></div>
 <div class="field"><label>Сервер</label><select required name="server" id="server"><option value="">Выбери сервер</option></select></div>
-<div class="field"><label>Цена, Р</label><input required name="price" type="number" min="1" placeholder="Наприклад, 4500000"></div>
+<div class="field"><label>Цена, Р</label><input required name="price" type="number" min="1" max="999999999999" placeholder="Наприклад, 4500000"></div>
 <div class="field"><label>Количество владельцев по ПТС</label><input required name="pts" type="number" min="1" max="99" placeholder="Например, 3"></div>
-<div class="field"><label>Пробег</label><input name="mileage" placeholder="Например, 12 000 км"></div>
+<div class="field"><label>Пробег</label><input name="mileage" maxlength="40" placeholder="Например, 12 000 км"></div>
 <div class="field"><label>Состояние авто</label><select name="condition"><option>Идеальное</option><option>Хорошее</option><option>Среднее</option><option>Требует ремонта</option></select></div>
-<div class="field"><label>Фото автомобиля из игры</label><input type="file" name="carphoto" accept="image/*"></div>
-<div class="field"><label>Фото ПТС</label><input required type="file" name="ptsphoto" accept="image/*"></div>
-<div class="field full"><label>Обвесы и прокачка</label><textarea name="tuning" rows="3" placeholder="Двигатель, подвеска, тормоза, обвесы и т. д."></textarea></div>
-<div class="field full"><label>Контакт в игре / Discord (необязательно)</label><input name="contact" placeholder="Ваш игровой ник"></div><div class="field full"><label>Телефон (необязательно, виден в объявлении)</label><input type="tel" name="phone" maxlength="50"></div>
-</div><div class="notice">AI-оценка в этом демо — предварительная формула, а не настоящее распознавание ПТС. Для реального OCR и анализа цен нужны сервер, база рыночных сделок и подключение AI.</div><button class="primary" type="submit">Оценить и опубликовать</button></form></div>
+<div class="field"><label>Фото автомобиля из игры</label><input type="file" name="carphoto" accept="image/jpeg,image/png,image/webp"></div>
+<div class="field full"><label>Обвесы и прокачка</label><textarea name="tuning" maxlength="1000" rows="3" placeholder="Двигатель, подвеска, тормоза, обвесы и т. д."></textarea></div>
+<div class="field full"><label>Игровой ник или Discord (виден всем, необязательно)</label><input name="contact" maxlength="80" autocomplete="off" placeholder="Игровой ник"></div>
+</div>
+<div class="notice">Оценка примерная. Нужно только количество владельцев. Фотографию ПТС загружать не нужно.</div>
+<p class="muted" id="sellStatus" role="status"></p>
+<button id="publishCar" class="primary" type="submit" disabled>Оценить и опубликовать для всех</button></form></div>
 <div id="estimate" class="panel hidden" style="margin-top:15px"></div></section>
 </main><footer><div class="wrap">MATRESHKA AUTO · Независимый фанатский проект. Не является официальным сайтом Matreshka RP. Цены и характеристики необходимо проверять в игре.</div></footer>
 <script>
@@ -354,67 +389,16 @@ async function submitCatalogPhoto(input,key){
  input.value='';
 }
 
-function getListings(){try{return JSON.parse(localStorage.getItem('ma_listings')||'[]')}catch(e){return []}}
 function estimateMarketPrice(x,all){const comparable=all.filter(y=>y!==x&&String(y.server)===String(x.server)&&String(y.name).trim().toLowerCase()===String(x.name).trim().toLowerCase()&&Number(y.price)>0);if(comparable.length){return {value:Math.round(comparable.reduce((n,y)=>n+Number(y.price),0)/comparable.length),source:'по объявлениям этой модели на сервере'};}const base=cars.find(c=>String(c.name).toLowerCase()===String(x.name).toLowerCase()||String(c.model||'').toLowerCase()===String(x.name).toLowerCase());const statePrice=base&&Number(base.price)>0?Number(base.price):Number(x.price)*.9;const owners=Math.max(1,Math.min(5,Number(x.pts)||1));const factor={1:1,2:.96,3:.92,4:.88,5:.84}[owners]||.84;return {value:Math.round(statePrice*factor),source:'расчётный ориентир от госцены и числа владельцев'};}
-function renderListings(){let all=getListings(),a=all,s=filter.value;if(s)a=a.filter(x=>x.server===s);document.getElementById('listingCount').textContent=all.length;document.getElementById('listings').innerHTML=a.map(x=>{const est=estimateMarketPrice(x,all),low=Math.round(est.value*.9),high=Math.round(est.value*1.1);return `<div class="panel listing"><div class="photo">${x.photo?`<img src="${x.photo}">`:'Игровое фото'}</div><div><b>${esc(x.name)}</b><div class="muted">Автор: ${esc(x.author||'Не указан')}</div><div class="muted">Сервер ${x.server} · ПТС: ${x.pts} влад. · ${esc(x.condition)}</div><div class="muted">${esc(x.mileage||'Пробег не указан')}</div><div class="muted">${esc(x.tuning||'Без описания тюнинга')}</div>${listingDetails(x)}<div class="market-estimate" style="margin-top:9px;padding:8px 10px;border-radius:10px;background:var(--surface2,rgba(127,127,127,.10))"><small class="muted">Примерная цена на рынке</small><br><b>${money(low)} – ${money(high)}</b><br><small class="muted">${esc(est.source)} · не является точной ценой</small></div></div><div class="pricebox"><div class="price">${money(x.price)}</div><small class="muted">Цена продавца</small><br><small class="muted">${esc(x.contact||'Контакт не указан')}</small><br><small class="muted">Дата публикации: ${x.createdAt?esc(new Date(x.createdAt).toLocaleString('ru-RU')):'Не указана'}</small><br><small class="muted">Телефон: ${esc(x.phone||'Не указан')}</small></div></div>  `}).join('')||'<p class="muted">Пока нет объявлений. Добавь первое!</p>'}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function getItemListings(){try{return JSON.parse(localStorage.getItem('ma_item_listings')||'[]')}catch(e){return []}}
 function renderItemListings(){const all=getItemListings();const sf=document.getElementById('itemServerFilter')?.value||'',cf=document.getElementById('itemCategoryFilter')?.value||'',q=(document.getElementById('itemSearch')?.value||'').trim().toLowerCase();const filtered=all.filter(x=>(!sf||x.server===sf)&&(!cf||x.category===cf)&&(!q||(x.name+' '+x.description).toLowerCase().includes(q)));const el=document.getElementById('itemListings');if(!el)return;el.innerHTML=filtered.map((x,i)=>`<article class="panel" style="padding:14px;display:flex;gap:14px;align-items:flex-start"><div class="photo" style="width:120px;min-width:120px;height:110px">${x.photo?`<img src="${x.photo}" alt="${esc(x.name)}">`:'Фото нет'}</div><div style="flex:1;min-width:0"><b>${esc(x.name)}</b><div class="muted">${esc(x.category)} · Сервер ${esc(x.server)} · Количество: ${x.quantity}</div><p style="margin:7px 0">${esc(x.description||'Без описания')}</p><div class="price">${money(x.price)}</div><small class="muted">Продавец: ${esc(x.contact||'Контакт не указан')}</small></div></article>`).join('')||'<p class="muted">Предметов пока нет. Размести первое объявление!</p>';}
 document.getElementById('itemSellForm')?.addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,fd=new FormData(f),file=fd.get('photo');let photo='';if(file&&file.size){if(!file.type.startsWith('image/')){alert('Выбери файл изображения.');return}if(file.size>5*1024*1024){alert('Фото должно быть меньше 5 МБ.');return}photo=await readFile(file)}const all=getItemListings();all.unshift({name:fd.get('name').trim(),server:fd.get('server'),price:Number(fd.get('price')),quantity:Number(fd.get('quantity')),category:fd.get('category'),description:fd.get('description').trim(),contact:fd.get('contact').trim(),photo,date:Date.now()});try{localStorage.setItem('ma_item_listings',JSON.stringify(all));f.reset();renderItemListings();alert('Объявление о продаже предмета опубликовано!')}catch(err){alert('Не удалось сохранить объявление. Возможно, хранилище браузера заполнено.')}});
-function showTab(t){['catalog','market','sell','profile'].forEach(x=>{const section=document.getElementById(x),tab=document.getElementById('tab-'+x);if(section)section.classList.toggle('hidden',x!==t);if(tab)tab.classList.toggle('active',x===t)});if(t==='market')renderListings();if(t==='profile'){renderProfile();renderSocial()}}
+function showTab(t){['catalog','market','sell','profile'].forEach(x=>{const section=document.getElementById(x),tab=document.getElementById('tab-'+x);if(section)section.classList.toggle('hidden',x!==t);if(tab)tab.classList.toggle('active',x===t)});if(t==='market')renderListings();if(t==='profile'){renderProfile();renderSocial()}if(t!=='catalog')scrollToPanel(document.getElementById(t))}
 
 // Supabase: для браузера используется только Publishable key. Secret key сюда не добавлять.
 const SUPABASE_URL = 'https://youyykvklfbqjolychpy.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_8nExSHNX-M0CCLsLy2qkpg_d0Jhs39F';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-function authSetupInfo(provider){if(provider!=='Telegram'){alert('Вход через '+provider+' пока не подключён.');return;}if(window.self!==window.top){window.open('https://matreshka-auto.github.io/?telegramLogin=1','_blank','noopener');return;}startTelegramLogin();}
-async function startTelegramLogin(){try{const {error}=await supabaseClient.auth.signInWithOAuth({provider:'custom:telegram',options:{redirectTo:'https://matreshka-auto.github.io/'}});if(error)alert('Не удалось войти через Telegram: '+error.message);}catch(e){alert('Не удалось войти через Telegram.');}}
-if(new URLSearchParams(location.search).get('telegramLogin')==='1'){history.replaceState(null,'',location.pathname+location.hash);startTelegramLogin();}
-
-function setAuthMethod(method){
- const nick=method==='nick';
- document.getElementById('nickAuthForm').classList.toggle('hidden',!nick);
- document.getElementById('googleAuthInfo').classList.toggle('hidden',nick);
- document.getElementById('authMethodNick').classList.toggle('primary',nick);
- document.getElementById('authMethodGoogle').classList.toggle('primary',!nick);
-}
-function authStatus(message,isError=false){const el=document.getElementById('nickAuthStatus');if(el){el.textContent=message;el.style.color=isError?'#ffabb5':'var(--muted)';}}
-async function supabaseAuth(action){
- const nickname=document.getElementById('authNick').value.trim();
- const email=document.getElementById('authEmail').value.trim().toLowerCase();
- const password=document.getElementById('authPassword').value;
- if(!email||!email.includes('@')){authStatus('Введи корректный email.',true);return;}
- if(password.length<8){authStatus('Пароль должен содержать не менее 8 символов.',true);return;}
- if(action==='register'&&!/^[A-Za-zА-Яа-яЁё0-9_]{3,24}$/.test(nickname)){authStatus('Ник: 3–24 символа, только буквы, цифры и _.',true);return;}
- authStatus(action==='register'?'Создаём аккаунт...':'Выполняем вход...');
- const result=action==='register'
-  ? await supabaseClient.auth.signUp({email,password,options:{data:{name:nickname,nickname}}})
-  : await supabaseClient.auth.signInWithPassword({email,password});
- if(result.error){authStatus('Ошибка: '+result.error.message,true);return;}
- document.getElementById('authPassword').value='';
- if(action==='register'&&!result.data.session){authStatus('Проверь почту и подтверди email. После подтверждения войди с email и паролем.');return;}
- authStatus(action==='register'?'Аккаунт создан.':'Ты вошёл в аккаунт.');
- await refreshSupabaseProfile();
-}
-async function supabaseGoogleLogin(){
- const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href.split('#')[0]}});
- if(error)authStatus('Ошибка Google: '+error.message,true);
-}
-async function supabaseLogout(){const {error}=await supabaseClient.auth.signOut();if(error){authStatus('Не удалось выйти: '+error.message,true);return;}authStatus('Ты вышел из аккаунта.');await refreshSupabaseProfile();}
-async function refreshSupabaseProfile(){
- const {data:{user}}=await supabaseClient.auth.getUser();
- const signOut=document.getElementById('authSignOut');
- if(!user){signOut.classList.add('hidden');document.getElementById('authPanel').classList.remove('hidden');return;}
- signOut.classList.remove('hidden');
- const {data:profile,error}=await supabaseClient.from('profiles').select('nickname,balance').eq('id',user.id).maybeSingle();
- if(error){authStatus('Вход выполнен, но профиль не загрузился: '+error.message,true);return;}
- const nick=profile?.nickname||user.user_metadata?.nickname||user.user_metadata?.name||user.email;
- document.getElementById('profileName').textContent=nick;
- document.getElementById('authNick').value=profile?.nickname||user.user_metadata?.nickname||'';
- if(profile&&Number.isFinite(Number(profile.balance)))document.getElementById('mkBalance').textContent=Number(profile.balance).toLocaleString('ru-RU');
- document.getElementById('authPanel').classList.remove('hidden');
-}
-supabaseClient.auth.onAuthStateChange((_event,_session)=>{setTimeout(()=>refreshSupabaseProfile(),0)});
 function getProfile(){try{return JSON.parse(localStorage.getItem('ma_profile')||'{}')}catch(e){return {}}}
 function getMkHistory(){try{return JSON.parse(localStorage.getItem('ma_mk_history')||'[]')}catch(e){return []}}
 function socialGet(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}}
@@ -424,7 +408,7 @@ function publishPost(){const text=document.getElementById('postText').value.trim
 function publishStory(){const text=document.getElementById('storyText').value.trim();const file=document.getElementById('storyImage');if(!text&&!file.files.length){alert('Добавь текст или фото.');return}socialImage('storyImage').then(img=>{const a=socialGet('ma_social_stories').filter(x=>x.expires>Date.now());a.unshift({id:Date.now(),text,image:img,nick:getProfile().nick||'Игрок',expires:Date.now()+86400000});socialSave('ma_social_stories',a);document.getElementById('storyText').value='';file.value='';renderSocial();})}
 function votePost(id,vote){const a=socialGet('ma_social_posts'),p=a.find(x=>x.id===id);if(!p)return;p.votes=p.votes||{};const old=p.votes.local;if(old===vote)delete p.votes.local;else p.votes.local=vote;socialSave('ma_social_posts',a);renderSocial()}
 function renderSocial(){const stories=socialGet('ma_social_stories').filter(x=>x.expires>Date.now());socialSave('ma_social_stories',stories);const sl=document.getElementById('storiesList');if(sl)sl.innerHTML=stories.map(x=>`<div class="story-card"><b>${esc(x.nick)}</b><div class="social-meta">История · 24 часа</div>${x.text?`<p>${esc(x.text)}</p>`:''}${x.image?`<img src="${x.image}" alt="История">`:''}</div>`).join('')||'<span class="muted">Пока нет историй.</span>';const pl=document.getElementById('postsList');if(!pl)return;const posts=socialGet('ma_social_posts');pl.innerHTML=posts.map(x=>{const votes=x.votes||{},likes=Object.values(votes).filter(v=>v==='like').length,dislikes=Object.values(votes).filter(v=>v==='dislike').length;return `<article class="social-post"><b>${esc(x.nick)}</b><div class="social-meta">${esc(x.date)}</div>${x.text?`<p>${esc(x.text).replace(/\n/g,'<br>')}</p>`:''}${x.image?`<img src="${x.image}" alt="Фото публикации">`:''}<div class="social-actions"><button class="${votes.local==='like'?'selected':''}" onclick="votePost(${x.id},'like')">👍 ${likes}</button><button class="${votes.local==='dislike'?'selected':''}" onclick="votePost(${x.id},'dislike')">👎 ${dislikes}</button></div></article>`}).join('')||'<p class="muted">Пока нет публикаций. Создай первую!</p>'}
-function renderProfile(){const p=getProfile();const nick=p.nick||'Игрок';document.getElementById('profileName').textContent=nick;document.getElementById('profileServer').textContent=p.server?'Сервер '+p.server:'Сервер не выбран';const av=document.getElementById('profileAvatar');av.innerHTML=p.avatar?`<img src="${p.avatar}" alt="Фото профиля">`:(nick==='Игрок'?'?':esc(nick.replace(/[^A-Za-zА-Яа-яЁё0-9]/g,'').slice(0,2).toUpperCase()));document.getElementById('profileBanner').style.backgroundImage=p.banner?`url("${p.banner}")`:'';document.getElementById('profileNickInput').value=p.nick||'';document.getElementById('profileServerInput').value=p.server||'';const balance=Number(localStorage.getItem('ma_mk_balance')||0);document.getElementById('mkBalance').textContent=balance.toLocaleString('ru-RU');const h=getMkHistory();document.getElementById('mkHistory').innerHTML=h.length?h.map(x=>`<div class="history-row"><div><b>${esc(x.title)}</b><div class="muted">${esc(x.date)}</div></div><b>${x.amount>0?'+':''}${Number(x.amount).toLocaleString('ru-RU')} МК</b></div>`).join(''):'<div class="empty-history">Операций пока нет.</div>'}
+function renderProfile(){const p=getProfile();const nick=account.user?accountName():p.nick||'Игрок';document.getElementById('profileName').textContent=nick;document.getElementById('profileServer').textContent=p.server?'Сервер '+p.server:'Сервер не выбран';const av=document.getElementById('profileAvatar');av.innerHTML=p.avatar?`<img src="${p.avatar}" alt="Фото профиля">`:(nick==='Игрок'?'?':esc(nick.replace(/[^A-Za-zА-Яа-яЁё0-9]/g,'').slice(0,2).toUpperCase()));document.getElementById('profileBanner').style.backgroundImage=p.banner?`url("${p.banner}")`:'';document.getElementById('profileNickInput').value=p.nick||'';document.getElementById('profileServerInput').value=p.server||'';const localBalance=Number(localStorage.getItem('ma_mk_balance')||0);const balance=Number(account.profile?.balance ?? localBalance);document.getElementById('mkLocalBalance').textContent=account.profile?.balance!=null?'Отдельно в этом браузере · '+localBalance.toLocaleString('ru-RU')+' МК':'Баланс этого браузера';document.getElementById('mkBalance').textContent=balance.toLocaleString('ru-RU');const h=getMkHistory();document.getElementById('mkHistory').innerHTML=h.length?h.map(x=>`<div class="history-row"><div><b>${esc(x.title)}</b><div class="muted">${esc(x.date)}</div></div><b>${x.amount>0?'+':''}${Number(x.amount).toLocaleString('ru-RU')} МК</b></div>`).join(''):'<div class="empty-history">Операций пока нет.</div>'}
 document.getElementById('profileForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const old=getProfile();localStorage.setItem('ma_profile',JSON.stringify({...old,nick:String(f.get('nick')).trim(),server:String(f.get('server'))}));renderProfile();alert('Профиль сохранён в этом браузере.');});
 async function profileImageData(file,maxW,maxH,quality){if(!file||!file.type.startsWith('image/'))return '';return new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,maxW/img.width,maxH/img.height),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',quality))};img.onerror=()=>resolve('');img.src=reader.result};reader.onerror=()=>resolve('');reader.readAsDataURL(file)})}
 async function saveProfileImage(inputId,key,maxW,maxH){
@@ -447,15 +431,17 @@ async function saveProfileImage(inputId,key,maxW,maxH){
 }
  document.getElementById('avatarUpload').addEventListener('change',()=>saveProfileImage('avatarUpload','avatar',480,480));document.getElementById('bannerUpload').addEventListener('change',()=>saveProfileImage('bannerUpload','banner',1400,500));
 
-async function getListingAuthor(){try{const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return '';const {data}=await supabaseClient.from('profiles').select('nickname').eq('id',user.id).maybeSingle();return data?.nickname||user.user_metadata?.nickname||''}catch{return ''}}
-function listingDetails(x){return `<details style="margin:10px 0"><summary>Профиль автомобиля</summary><div style="padding:10px">${x.photo?`<img src="${esc(x.photo)}" alt="Фото авто" style="max-width:100%;max-height:320px">`:''}<h3>${esc(x.name)}</h3><p>Автор: ${esc(x.author||'Не указан')}</p><p>Сервер: ${esc(x.server)} · Владельцев: ${esc(x.pts)} · Пробег: ${esc(x.mileage||'Не указан')} · Состояние: ${esc(x.condition)}</p><p>Тюнинг: ${esc(x.tuning||'Нет описания')}</p><p>Цена: ${money(x.price)}</p><p>Контакт: ${esc(x.contact||'Не указан')}</p></div></details>`}
 function readFile(f){return new Promise(resolve=>{if(!f)return resolve('');let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>resolve('');r.readAsDataURL(f)})}
-document.getElementById('sellForm').addEventListener('submit',async e=>{e.preventDefault();let f=e.target,fd=new FormData(f),carphoto=await readFile(fd.get('carphoto')),ptsphoto=await readFile(fd.get('ptsphoto'));let x={author:await getListingAuthor(),phone:fd.get('phone').trim(),createdAt:Date.now(),name:fd.get('name'),server:fd.get('server'),price:+fd.get('price'),pts:+fd.get('pts'),mileage:fd.get('mileage'),condition:fd.get('condition'),tuning:fd.get('tuning'),contact:fd.get('contact'),photo:carphoto};
-let base=cars.find(c=>c.name.toLowerCase()===x.name.toLowerCase()||c.model.toLowerCase()===x.name.toLowerCase());let estimate=base?base.price:Math.round(x.price*.9);let factor={1:1,2:.96,3:.92,4:.88,5:.84}[Math.min(x.pts,5)]||.8;let suggested=Math.round(estimate*factor);let all=getListings();all.unshift(x);localStorage.setItem('ma_listings',JSON.stringify(all));let reward=0;if(carphoto){reward=50;let balance=Number(localStorage.getItem('ma_mk_balance')||0);localStorage.setItem('ma_mk_balance',String(balance+reward));let history=getMkHistory();history.unshift({title:'Награда за добавление фото автомобиля',amount:reward,date:new Date().toLocaleString('ru-RU')});localStorage.setItem('ma_mk_history',JSON.stringify(history.slice(0,100)));}let box=document.getElementById('estimate');box.classList.remove('hidden');box.innerHTML=`<div class="eyebrow">ПРЕДВАРИТЕЛЬНАЯ ОЦЕНКА · СЕРВЕР ${esc(x.server)}</div><h2>${money(suggested)}</h2><p class="muted">Демо-ориентир на основе введённой цены и количества владельцев: ${x.pts}. Фото ПТС загружено: ${ptsphoto?'так':'нет'}. Фактический AI-анализ и проверка ПТС ещё не подключены.</p><p>Твоё объявление сохранено в этом браузере.</p>${reward?'<p class="reward-note"><b>+50 МК!</b> Награда за добавление фото автомобиля начислена на баланс.</p>':'<p class="muted">Добавь фото автомобиля, чтобы получить 50 МК.</p>'}<button class="primary" onclick="showTab('market')">Перейти на Б/У-рынок</button>`;document.getElementById('listingCount').textContent=all.length;renderProfile();f.reset();});
 const itemServer=document.getElementById('itemServer'),itemServerFilter=document.getElementById('itemServerFilter');if(itemServer&&server){itemServer.innerHTML=server.innerHTML;itemServerFilter.innerHTML='<option value="">Все серверы</option>'+Array.from(server.options).filter(o=>o.value).map(o=>`<option value="${o.value}">${o.textContent}</option>`).join('');}
 catalogServer.addEventListener('change',()=>{document.getElementById('catalogServerNote').textContent=catalogServer.value?'Выбран сервер '+catalogServer.value+'. Каталог показывает опубликованный общий список моделей; фактическое наличие может отличаться.':'Выбери один из 34 серверов. Список моделей общий по опубликованной базе; наличие отдельных машин на конкретном сервере может отличаться.';renderCars()});
-renderCars();renderListings();renderProfile();
-refreshSupabaseProfile().catch(err=>authStatus("Ошибка подключения: "+err.message,true));
+</script>
+<script src="./account.js"></script>
+<script src="./market.js"></script>
+<script>
+renderCars();
+renderProfile();
+initAccount();
+initMarket();
 </script><script>
 (function(){
  const MATRESHKA_API_URL = ''; // Официальный HTTPS endpoint должен предоставить Matreshka RP
@@ -507,7 +493,7 @@ refreshSupabaseProfile().catch(err=>authStatus("Ошибка подключен�
  const stats=document.querySelectorAll('.stats .stat small');[d.models,d.ads,d.servers].forEach((v,i)=>setText(stats[i],v));
  setText(document.querySelector('#catalog h2'),d.catalogTitle);setText(document.querySelector('#market h2'),d.marketTitle);setText(document.querySelector('#sell h2'),d.sellTitle);setText(document.querySelector('#profile h2'),d.profileTitle);
  const opts=[...$('vehicleType').options];[d.allVehicles,d.cars,d.bikes].forEach((v,i)=>{if(opts[i])opts[i].textContent=v});const cls=[...$('classFilter').options];[d.allClasses,d.low,d.mid,d.high].forEach((v,i)=>{if(cls[i])cls[i].textContent=v});const sort=[...$('sort').options];[d.name,d.cheap,d.speed].forEach((v,i)=>{if(sort[i])sort[i].textContent=v});$('search').placeholder=d.search;
- document.querySelectorAll('select').forEach(sel=>{if(sel.options.length&&sel.options[0].value==='') {let t=sel.options[0].textContent;if(/сервер|server|Сервер|серверді/i.test(t))sel.options[0].textContent=d.chooseServer}});
+ document.querySelectorAll('select').forEach(sel=>{if(sel.id==='serverFilter')return;if(sel.options.length&&sel.options[0].value==='') {let t=sel.options[0].textContent;if(/сервер|server|Сервер|серверді/i.test(t))sel.options[0].textContent=d.chooseServer}});
  localStorage.setItem('ma_language',lang);
  }
  $('settingsOpen').addEventListener('click',()=>$('settingsPanel').classList.toggle('hidden'));$('settingsClose').addEventListener('click',()=>$('settingsPanel').classList.add('hidden'));$('siteLanguage').addEventListener('change',e=>applyLang(e.target.value));
